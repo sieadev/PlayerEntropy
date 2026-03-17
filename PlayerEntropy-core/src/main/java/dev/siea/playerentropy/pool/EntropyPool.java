@@ -77,18 +77,29 @@ public class EntropyPool extends EntropyListener {
             synchronized (poolData) {
                 byte[] current = poolData.toByteArray();
 
-                if (current.length == 0) {
-                    poolData.write(hashed, 0, Math.min(hashed.length, MAX_POOL_SIZE));
-                    return;
+                // Grow the pool by appending new hashed bytes until full.
+                if (current.length < MAX_POOL_SIZE) {
+                    int appendLen = Math.min(hashed.length, MAX_POOL_SIZE - current.length);
+                    byte[] expanded = Arrays.copyOf(current, current.length + appendLen);
+                    System.arraycopy(hashed, 0, expanded, current.length, appendLen);
+                    current = expanded;
                 }
 
+                // Diffuse the new entropy across the entire pool.
+                // Use a shifting offset so repeated events don't always touch the same indices.
+                int offset = current.length == 0 ? 0 : (hashed[0] & 0xFF) % current.length;
                 for (int i = 0; i < hashed.length; i++) {
-                    int poolIndex = i % current.length;
+                    int poolIndex = (offset + i) % current.length;
                     current[poolIndex] ^= hashed[i];
                 }
 
+                // Trim to max size (should only matter if MAX_POOL_SIZE changes).
+                if (current.length > MAX_POOL_SIZE) {
+                    current = Arrays.copyOfRange(current, current.length - MAX_POOL_SIZE, current.length);
+                }
+
                 poolData.reset();
-                poolData.write(current, 0, Math.min(current.length, MAX_POOL_SIZE));
+                poolData.write(current, 0, current.length);
             }
         } catch (NoSuchAlgorithmException ignored) {
             // SHA-256 is guaranteed to exist in Java; if it does not, you have other problems
