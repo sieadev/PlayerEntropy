@@ -9,6 +9,8 @@ import org.bukkit.World;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public final class RandomWalkTest extends LabTest {
+    private static final int TICKS = 30 * 20;
+
     @Override
     public String key() {
         return "random_walk";
@@ -20,9 +22,19 @@ public final class RandomWalkTest extends LabTest {
     }
 
     @Override
+    public int durationTicks() {
+        return TICKS;
+    }
+
+    @Override
+    public int estimatedBytesPerTick(boolean compare) {
+        // step() uses 1 double for angle => 8 bytes
+        return 8;
+    }
+
+    @Override
     public BukkitRunnable start(PlayerEntropyLabEngine engine, org.bukkit.entity.Player player, boolean compare) {
         Location origin = player.getLocation().clone().add(0, 1.0, 0);
-        int ticks = 30 * 20;
 
         RngSource pe = engine.rngPlayerEntropy();
         RngSource jr = compare ? engine.rngJava(player) : null;
@@ -39,7 +51,7 @@ public final class RandomWalkTest extends LabTest {
                     cancel();
                     return;
                 }
-                if (t++ >= ticks) {
+                if (t++ >= TICKS) {
                     cancel();
                     player.sendMessage("§aRandom walk finished.");
                     return;

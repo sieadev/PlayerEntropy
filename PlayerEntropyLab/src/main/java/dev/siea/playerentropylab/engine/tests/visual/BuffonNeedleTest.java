@@ -11,6 +11,9 @@ import org.bukkit.World;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public final class BuffonNeedleTest extends LabTest {
+    private static final int DROPS_PER_TICK = 4;
+    private static final int TICKS = 30 * 20;
+
     @Override
     public String key() {
         return "buffon";
@@ -22,14 +25,23 @@ public final class BuffonNeedleTest extends LabTest {
     }
 
     @Override
+    public int durationTicks() {
+        return TICKS;
+    }
+
+    @Override
+    public int estimatedBytesPerTick(boolean compare) {
+        // Per drop: cx, cz, theta => 3 doubles => 24 bytes
+        return DROPS_PER_TICK * 24;
+    }
+
+    @Override
     public BukkitRunnable start(PlayerEntropyLabEngine engine, org.bukkit.entity.Player player, boolean compare) {
         Location base = player.getLocation().clone();
         base.setY(base.getY() + 0.05);
 
         double spacing = 1.6;
         double needleLen = 1.0;
-        int dropsPerTick = 4;
-        int ticks = 30 * 20;
 
         RngSource pe = engine.rngPlayerEntropy();
         RngSource jr = compare ? engine.rngJava(player) : null;
@@ -47,7 +59,7 @@ public final class BuffonNeedleTest extends LabTest {
                     cancel();
                     return;
                 }
-                if (t++ >= ticks) {
+                if (t++ >= TICKS) {
                     cancel();
                     player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText("§aBuffon finished."));
                     return;
@@ -58,7 +70,7 @@ public final class BuffonNeedleTest extends LabTest {
 
                 engine.drawParallelLines(w, base, spacing, 10, Color.fromRGB(60, 60, 60));
 
-                for (int i = 0; i < dropsPerTick; i++) {
+                for (int i = 0; i < DROPS_PER_TICK; i++) {
                     boolean peCrossed = engine.dropNeedle(w, base, spacing, needleLen, pe, Color.AQUA);
                     peTotal++;
                     if (peCrossed) peCross++;

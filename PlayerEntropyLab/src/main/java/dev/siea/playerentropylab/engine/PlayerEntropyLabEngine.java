@@ -101,10 +101,18 @@ public class PlayerEntropyLabEngine {
 
     public RunningTest startTest(Player player, String testKey, boolean compare) {
         LabTest test = catalogue.get(testKey).orElseThrow(() -> new IllegalArgumentException("Unknown test: " + testKey));
+        int bytesPerTick = test.estimatedBytesPerTick(compare);
+        long totalBytes = test.estimatedBytesTotal(compare);
+        int poolNow = plugin.entropy().poolSizeBytes();
+
         BukkitRunnable runnable = test.start(this, player, compare);
         RunningTest rt = running.register(player, test, compare, runnable);
         runnable.runTaskTimer(plugin, 0L, 1L);
         player.sendMessage("§7Started §e" + test.displayName() + "§7 as §f#" + rt.id4() + (compare ? " §8(§ccompare§8)" : ""));
+        player.sendMessage("§7Cost §8→ §e~" + bytesPerTick + "§7 B/tick §8(§e~" + totalBytes + "§7 B total§8)");
+        if (poolNow < bytesPerTick) {
+            player.sendMessage("§cWarning: pool has §f" + poolNow + "§c bytes; this test needs ~§f" + bytesPerTick + "§c bytes/tick. Expect SecureRandom fallback.");
+        }
         return rt;
     }
 
@@ -135,22 +143,22 @@ public class PlayerEntropyLabEngine {
         return new RngSource() {
             @Override
             public double nextDouble() {
-                return pe.nextDouble();
+                return pe.random().nextDouble();
             }
 
             @Override
             public int nextInt(int bound) {
-                return pe.nextInt(bound);
+                return pe.random().nextInt(bound);
             }
 
             @Override
             public long nextLong() {
-                return pe.nextLong();
+                return pe.random().nextLong();
             }
 
             @Override
             public void nextBytes(byte[] out) {
-                pe.nextBytes(out);
+                pe.random().nextBytes(out);
             }
         };
     }

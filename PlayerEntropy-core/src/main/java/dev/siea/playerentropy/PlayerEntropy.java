@@ -3,6 +3,7 @@ package dev.siea.playerentropy;
 import dev.siea.playerentropy.adapters.server.Server;
 import dev.siea.playerentropy.source.EntropySource;
 import dev.siea.playerentropy.pool.EntropyPool;
+import dev.siea.playerentropy.random.PooledSecureRandom;
 
 import java.nio.ByteBuffer;
 import java.util.Random;
@@ -21,6 +22,9 @@ public class PlayerEntropy {
     /** Random instance used for generating Gaussian (normal) values. */
     private final Random gaussianHelper = new Random();
 
+    /** Shared pooled CSPRNG for "streaming" randomness use-cases. */
+    private final PooledSecureRandom pooledRandom;
+
     /**
      * Private constructor to create a PlayerEntropy instance from a pool wrapper.
      *
@@ -28,6 +32,7 @@ public class PlayerEntropy {
      */
     private PlayerEntropy(PoolWrapper poolWrapper) {
         this.pool = poolWrapper.getPool();
+        this.pooledRandom = new PooledSecureRandom(this.pool);
     }
 
     /**
@@ -152,6 +157,16 @@ public class PlayerEntropy {
      */
     public void digest(EntropySource entropySource) {
         pool.digest(entropySource);
+    }
+
+    /**
+     * Returns a CSPRNG seeded from the entropy pool.
+     * <p>
+     * The returned generator automatically reseeds itself from the pool periodically
+     * and when the pool is sufficiently full, so it stays fresh without manual intervention.
+     */
+    public PooledSecureRandom random() {
+        return pooledRandom;
     }
 
     public int poolSizeBytes() {

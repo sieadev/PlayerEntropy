@@ -9,6 +9,8 @@ import org.bukkit.World;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public final class BrownianCloudTest extends LabTest {
+    private static final int TICKS = 30 * 20;
+
     @Override
     public String key() {
         return "brownian_cloud";
@@ -20,9 +22,22 @@ public final class BrownianCloudTest extends LabTest {
     }
 
     @Override
+    public int durationTicks() {
+        return TICKS;
+    }
+
+    @Override
+    public int estimatedBytesPerTick(boolean compare) {
+        int n = compare ? 28 : 40;
+        // gaussianStep(): gx and gz each need gaussian01()
+        // gaussian01() uses 2 doubles => 16 bytes
+        // so gaussianStep() uses 4 doubles => 32 bytes per particle per tick
+        return n * 32;
+    }
+
+    @Override
     public BukkitRunnable start(PlayerEntropyLabEngine engine, org.bukkit.entity.Player player, boolean compare) {
         Location origin = player.getLocation().clone().add(0, 1.0, 0);
-        int ticks = 30 * 20;
 
         int nPerRng = compare ? 28 : 40;
         double stepSigma = 0.18;
@@ -47,7 +62,7 @@ public final class BrownianCloudTest extends LabTest {
                     cancel();
                     return;
                 }
-                if (t++ >= ticks) {
+                if (t++ >= TICKS) {
                     cancel();
                     player.sendMessage("§aBrownian cloud finished.");
                     return;

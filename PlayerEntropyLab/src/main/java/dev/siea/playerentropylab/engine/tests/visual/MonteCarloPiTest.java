@@ -11,6 +11,9 @@ import org.bukkit.World;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public final class MonteCarloPiTest extends LabTest {
+    private static final int SAMPLES_PER_TICK = 18;
+    private static final int TICKS = 30 * 20;
+
     @Override
     public String key() {
         return "montecarlo_pi";
@@ -22,11 +25,20 @@ public final class MonteCarloPiTest extends LabTest {
     }
 
     @Override
+    public int durationTicks() {
+        return TICKS;
+    }
+
+    @Override
+    public int estimatedBytesPerTick(boolean compare) {
+        // Per sample: x,z => 2 doubles => 2 * nextLong(8) = 16 bytes
+        return SAMPLES_PER_TICK * 16;
+    }
+
+    @Override
     public BukkitRunnable start(PlayerEntropyLabEngine engine, org.bukkit.entity.Player player, boolean compare) {
         Location origin = player.getLocation().clone().add(0, 1.0, 0);
         double radius = 2.5;
-        int samplesPerTick = 18;
-        int ticks = 30 * 20;
 
         RngSource pe = engine.rngPlayerEntropy();
         RngSource jr = compare ? engine.rngJava(player) : null;
@@ -44,7 +56,7 @@ public final class MonteCarloPiTest extends LabTest {
                     cancel();
                     return;
                 }
-                if (t++ >= ticks) {
+                if (t++ >= TICKS) {
                     cancel();
                     player.sendMessage("§aMonte Carlo π finished.");
                     return;
@@ -53,7 +65,7 @@ public final class MonteCarloPiTest extends LabTest {
                 World w = origin.getWorld();
                 if (w == null) return;
 
-                for (int i = 0; i < samplesPerTick; i++) {
+                for (int i = 0; i < SAMPLES_PER_TICK; i++) {
                     double x = (pe.nextDouble() * 2 - 1) * radius;
                     double z = (pe.nextDouble() * 2 - 1) * radius;
                     boolean inside = x * x + z * z <= radius * radius;

@@ -9,6 +9,8 @@ import org.bukkit.World;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public final class LevyFlightTest extends LabTest {
+    private static final int TICKS = 30 * 20;
+
     @Override
     public String key() {
         return "levy_flight";
@@ -20,9 +22,19 @@ public final class LevyFlightTest extends LabTest {
     }
 
     @Override
+    public int durationTicks() {
+        return TICKS;
+    }
+
+    @Override
+    public int estimatedBytesPerTick(boolean compare) {
+        // levyStep() uses u + ang => 2 doubles => 16 bytes
+        return 16;
+    }
+
+    @Override
     public BukkitRunnable start(PlayerEntropyLabEngine engine, org.bukkit.entity.Player player, boolean compare) {
         Location origin = player.getLocation().clone().add(0, 1.2, 0);
-        int ticks = 30 * 20;
 
         RngSource pe = engine.rngPlayerEntropy();
         RngSource jr = compare ? engine.rngJava(player) : null;
@@ -43,7 +55,7 @@ public final class LevyFlightTest extends LabTest {
                     cancel();
                     return;
                 }
-                if (t++ >= ticks) {
+                if (t++ >= TICKS) {
                     cancel();
                     player.sendMessage("§aLévy flight finished.");
                     return;

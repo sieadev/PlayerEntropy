@@ -134,7 +134,9 @@ public class PlayerEntropyLabCommand implements CommandExecutor, TabCompleter {
                 sendHeader(sender);
                 sender.sendMessage("§eAvailable tests");
                 for (var t : plugin.engine().catalogue().all()) {
-                    sender.sendMessage("§8- §f" + t.key() + " §7(" + t.displayName() + ")");
+                    long total = t.estimatedBytesTotal(false);
+                    int perTick = t.estimatedBytesPerTick(false);
+                    sender.sendMessage("§8- §f" + t.key() + " §7(" + t.displayName() + ") §8→ §e~" + perTick + "§7 B/tick §8(§e~" + total + "§7 B)");
                 }
                 return true;
             }
