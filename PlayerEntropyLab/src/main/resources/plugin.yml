@@ -1,0 +1,17 @@
+name: PlayerEntropyLab
+version: ${project.version}
+main: dev.siea.playerentropylab.PlayerEntropyLab
+api-version: '1.21'
+authors: ['sieadev']
+
+permissions:
+  playerentropylab.admin:
+    description: Use /playerentropylab
+    default: op
+
+commands:
+  playerentropylab:
+    description: Universal PlayerEntropyLab command
+    usage: /pel [version]
+    permission: playerentropylab.admin
+    aliases: [pel, pal]

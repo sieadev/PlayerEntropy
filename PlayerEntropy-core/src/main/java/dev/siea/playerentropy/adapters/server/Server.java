@@ -13,7 +13,9 @@ public abstract class Server extends PoolWrapper {
 
     protected Server(EntropySourceProfile profile) {
         this.profile = profile;
+    }
 
+    protected final void init() {
         for (EntropySourceType e : profile.getSources()) {
             register(e);
         }

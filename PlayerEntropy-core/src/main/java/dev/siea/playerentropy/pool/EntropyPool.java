@@ -29,7 +29,7 @@ public class EntropyPool extends EntropyListener {
     private static final Logger LOGGER = LoggerFactory.getLogger(EntropyPool.class);
 
     /** Maximum number of bytes to store in the pool. Older bytes are discarded when exceeded. */
-    private final int MAX_POOL_SIZE = 4096;
+    private static final int MAX_POOL_SIZE = 4096;
 
     /** Internal byte buffer storing the entropy pool. */
     private final ByteArrayOutputStream poolData = new ByteArrayOutputStream();
@@ -128,6 +128,20 @@ public class EntropyPool extends EntropyListener {
 
             return result;
         }
+    }
+
+    public int sizeBytes() {
+        synchronized (poolData) {
+            return poolData.size();
+        }
+    }
+
+    public int maxSizeBytes() {
+        return MAX_POOL_SIZE;
+    }
+
+    public double fillRatio() {
+        return (double) sizeBytes() / (double) MAX_POOL_SIZE;
     }
 
     public boolean isSatisfied() {

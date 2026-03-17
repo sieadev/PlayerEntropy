@@ -23,11 +23,13 @@ public class SpigotServer extends Server {
 
     public SpigotServer(Plugin plugin) {
         this.plugin = plugin;
+        init();
     }
 
     public SpigotServer(Plugin plugin, EntropySourceProfile profile) {
         super(profile);
         this.plugin = plugin;
+        init();
     }
 
     @Override

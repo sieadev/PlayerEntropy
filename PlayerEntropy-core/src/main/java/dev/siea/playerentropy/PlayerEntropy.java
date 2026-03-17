@@ -153,4 +153,16 @@ public class PlayerEntropy {
     public void digest(EntropySource entropySource) {
         pool.digest(entropySource);
     }
+
+    public int poolSizeBytes() {
+        return pool.sizeBytes();
+    }
+
+    public int poolMaxSizeBytes() {
+        return pool.maxSizeBytes();
+    }
+
+    public double poolFillRatio() {
+        return pool.fillRatio();
+    }
 }
