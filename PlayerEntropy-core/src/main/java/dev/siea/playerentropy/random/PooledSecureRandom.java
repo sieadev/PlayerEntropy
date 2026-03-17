@@ -17,11 +17,13 @@ public final class PooledSecureRandom {
     private static final long RESEED_INTERVAL_MS = 10_000L;
     private static final long MIN_RESEED_GAP_MS = 2_000L;
     private static final double POOL_FILL_RESEED_THRESHOLD = 0.80;
+    private static final long CALLS_BEFORE_RESEED = 4096;
 
     private final EntropyPool pool;
     private final SecureRandom rng = new SecureRandom();
 
     private volatile long lastReseedAtMs = 0L;
+    private long callsSinceReseed = 0L;
 
     public PooledSecureRandom(EntropyPool pool) {
         this.pool = Objects.requireNonNull(pool, "pool");
@@ -49,6 +51,14 @@ public final class PooledSecureRandom {
     }
 
     private void ensureReseed() {
+        callsSinceReseed++;
+        if (callsSinceReseed >= CALLS_BEFORE_RESEED) {
+            synchronized (this) {
+                if (callsSinceReseed >= CALLS_BEFORE_RESEED) reseed();
+            }
+            return;
+        }
+
         long now = System.currentTimeMillis();
         long age = now - lastReseedAtMs;
 
@@ -72,6 +82,7 @@ public final class PooledSecureRandom {
         byte[] seed = pool.consumeEntropy(RESEED_BYTES);
         rng.setSeed(seed);
         lastReseedAtMs = System.currentTimeMillis();
+        callsSinceReseed = 0L;
     }
 }
 
