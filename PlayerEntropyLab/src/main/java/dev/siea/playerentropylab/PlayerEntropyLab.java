@@ -48,8 +48,4 @@ public class PlayerEntropyLab extends JavaPlugin {
     public PlayerEntropyLabEngine engine() {
         return engine;
     }
-
-    public PoolSizeBossBarOverlay poolOverlay() {
-        return poolOverlay;
-    }
 }
