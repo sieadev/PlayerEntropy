@@ -10,6 +10,10 @@ public abstract class PoolWrapper {
         pool = new EntropyPool();
     }
 
+    public PoolWrapper(int maxPoolSizeBytes) {
+        pool = new EntropyPool(maxPoolSizeBytes);
+    }
+
     EntropyPool getPool() {
         return pool;
     }

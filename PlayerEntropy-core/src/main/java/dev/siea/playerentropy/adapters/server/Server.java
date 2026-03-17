@@ -12,6 +12,7 @@ public abstract class Server extends PoolWrapper {
     }
 
     protected Server(EntropySourceProfile profile) {
+        super(profile.getMaxPoolSizeBytes());
         this.profile = profile;
     }
 

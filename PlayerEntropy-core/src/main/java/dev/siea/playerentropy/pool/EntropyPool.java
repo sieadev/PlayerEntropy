@@ -29,10 +29,19 @@ public class EntropyPool extends EntropyListener {
     private static final Logger LOGGER = LoggerFactory.getLogger(EntropyPool.class);
 
     /** Maximum number of bytes to store in the pool. Older bytes are discarded when exceeded. */
-    private static final int MAX_POOL_SIZE = 4096;
+    private final int maxPoolSizeBytes;
 
     /** Internal byte buffer storing the entropy pool. */
     private final ByteArrayOutputStream poolData = new ByteArrayOutputStream();
+
+    public EntropyPool() {
+        this(4096);
+    }
+
+    public EntropyPool(int maxPoolSizeBytes) {
+        if (maxPoolSizeBytes < 32) throw new IllegalArgumentException("maxPoolSizeBytes must be >= 32");
+        this.maxPoolSizeBytes = maxPoolSizeBytes;
+    }
 
     /**
      * Called when a new event occurs. Serializes and mixes the event into the pool.
@@ -78,8 +87,8 @@ public class EntropyPool extends EntropyListener {
                 byte[] current = poolData.toByteArray();
 
                 // Grow the pool by appending new hashed bytes until full.
-                if (current.length < MAX_POOL_SIZE) {
-                    int appendLen = Math.min(hashed.length, MAX_POOL_SIZE - current.length);
+                if (current.length < maxPoolSizeBytes) {
+                    int appendLen = Math.min(hashed.length, maxPoolSizeBytes - current.length);
                     byte[] expanded = Arrays.copyOf(current, current.length + appendLen);
                     System.arraycopy(hashed, 0, expanded, current.length, appendLen);
                     current = expanded;
@@ -94,8 +103,8 @@ public class EntropyPool extends EntropyListener {
                 }
 
                 // Trim to max size (should only matter if MAX_POOL_SIZE changes).
-                if (current.length > MAX_POOL_SIZE) {
-                    current = Arrays.copyOfRange(current, current.length - MAX_POOL_SIZE, current.length);
+                if (current.length > maxPoolSizeBytes) {
+                    current = Arrays.copyOfRange(current, current.length - maxPoolSizeBytes, current.length);
                 }
 
                 poolData.reset();
@@ -148,11 +157,11 @@ public class EntropyPool extends EntropyListener {
     }
 
     public int maxSizeBytes() {
-        return MAX_POOL_SIZE;
+        return maxPoolSizeBytes;
     }
 
     public double fillRatio() {
-        return (double) sizeBytes() / (double) MAX_POOL_SIZE;
+        return (double) sizeBytes() / (double) maxPoolSizeBytes;
     }
 
     public boolean isSatisfied() {
