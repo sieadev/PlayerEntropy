@@ -2,6 +2,7 @@ package dev.siea.playerentropylab;
 
 import dev.siea.playerentropy.PlayerEntropy;
 import dev.siea.playerentropy.adapters.server.SpigotServer;
+import dev.siea.playerentropy.source.EntropySourceProfile;
 import dev.siea.playerentropylab.commands.PlayerEntropyLabCommand;
 import dev.siea.playerentropylab.engine.PlayerEntropyLabEngine;
 import dev.siea.playerentropylab.gui.GuiRegistry;
@@ -19,7 +20,11 @@ public class PlayerEntropyLab extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        this.entropy = PlayerEntropy.of(new SpigotServer(this));
+        this.entropy = PlayerEntropy.of(new SpigotServer(this, EntropySourceProfile.custom()
+                .enableAll()
+                .maxPoolSizeBytes(8192)
+                .build())
+        );
         this.runningTests = new RunningTestsRegistry();
         this.engine = new PlayerEntropyLabEngine(this, runningTests, new TestCatalogue());
         this.gui = new GuiRegistry(this, engine);
